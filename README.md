@@ -1,12 +1,14 @@
 # Host de Fútbol 3D
 
-Programa para tener una sala de **Fútbol 3D** de PdP HaxApp abierta las 24 horas en un servidor Linux, sin dejar un PC encendido.
+**Español** · [English](README.en.md) · [Português (Brasil)](README.pt-BR.md)
+
+Programa para tener una sala de **Fútbol 3D** de [PdP HaxApp](https://github.com/Luis8a3010/PdP-HaxApp) abierta las 24 horas en un servidor Linux, sin dejar un PC encendido.
 
 - Un solo archivo de unos 8 MB, sin dependencias.
 - El servidor solo lleva la partida; cada jugador la dibuja en su PC, con el motor normal o con Unreal.
-- Se entra con **PdP HaxApp 1.5.3**. Desde la web de HaxBall no se puede.
+- Se entra con [PdP HaxApp 1.5.3](https://github.com/Luis8a3010/PdP-HaxApp/releases/latest). Desde la web de HaxBall no se puede.
 
-**Contenido:** [Qué hace falta](#qué-hace-falta) · [1. Contratar la VPS](#1-contratar-la-vps) · [2. Abrir el puerto](#2-abrir-el-puerto) · [3. Subir el programa](#3-subir-el-programa) · [4. Instalarlo](#4-instalarlo) · [5. Configurar la sala](#5-configurar-la-sala) · [6. Abrirla](#6-abrirla) · [Uso diario](#uso-diario) · [Actualizar](#actualizar) · [Problemas](#problemas) · [Desinstalar](#desinstalar)
+**Contenido:** [Qué hace falta](#qué-hace-falta) · [1. Contratar la VPS](#1-contratar-la-vps) · [2. Abrir el puerto](#2-abrir-el-puerto) · [3. Instalarlo](#3-instalarlo) · [4. Configurar la sala](#4-configurar-la-sala) · [5. Abrirla](#5-abrirla) · [Uso diario](#uso-diario) · [Actualizar](#actualizar) · [Problemas](#problemas) · [Desinstalar](#desinstalar)
 
 ## Qué hace falta
 
@@ -32,30 +34,20 @@ Muchos proveedores tienen un cortafuegos propio en su panel web, además del que
 
 Suele llamarse *Firewall*, *Security Group* o *Security List*. No cierres el puerto 22 TCP: es el que usas para entrar.
 
-## 3. Subir el programa
+## 3. Instalarlo
 
-1. Descarga `host-futbol3d-linux-x64.tar.gz` de la página **Releases** de este repositorio.
-2. Abre PowerShell en la carpeta de la descarga y envíalo al servidor:
-
-```powershell
-scp host-futbol3d-linux-x64.tar.gz root@IP:/root/
-```
-
-La primera vez pregunta si confías en el servidor: escribe `yes`. Al escribir la contraseña no se ve nada en pantalla; es normal.
-
-Si tu proveedor da otro usuario (por ejemplo `ubuntu`), cambia `root@IP:/root/` por `ubuntu@IP:`.
-
-## 4. Instalarlo
-
-Entra en el servidor:
+En tu PC, abre PowerShell y entra en el servidor:
 
 ```powershell
 ssh root@IP
 ```
 
-Y ya dentro:
+La primera vez pregunta si confías en él: escribe `yes`. Al escribir la contraseña no se ve nada en pantalla; es normal. Si tu proveedor da otro usuario, por ejemplo `ubuntu`, usa `ubuntu@IP`.
+
+Ya dentro, copia y pega:
 
 ```bash
+curl -LO https://github.com/Luis8a3010/PdP-HaxApp-Host/releases/latest/download/host-futbol3d-linux-x64.tar.gz
 tar xzf host-futbol3d-linux-x64.tar.gz
 cd host-futbol3d
 sudo bash instalar.sh
@@ -63,7 +55,7 @@ sudo bash instalar.sh
 
 El instalador copia el programa a `/opt/sala`, crea un usuario sin privilegios para ejecutarlo, registra el servicio y abre el puerto en `ufw` si está activo.
 
-## 5. Configurar la sala
+## 4. Configurar la sala
 
 ```bash
 sala ajustes
@@ -73,15 +65,15 @@ sala ajustes
 |---|---|
 | `NOMBRE` | Nombre de la sala |
 | `CLAVE` | Contraseña para entrar. Vacía, entra quien tenga el enlace |
-| `ADMIN` | Clave de administrador. Conviene ponerla |
+| `ADMIN` | Clave de administrador. Conviene ponerla, y que sea larga |
 | `PLAZAS` | Cuántas personas caben |
 | `ARBITRO` | `paciente`, `normal` o `estricto` |
 | `ENTRADA` | `si` para que los equipos salgan al campo antes de cada partido |
 | `PUERTO` | Puerto UDP. Si lo cambias, abre también el nuevo |
 
-`TOKEN` se deja como está: lo rellena el paso siguiente. Se guarda con **Ctrl + O**, **Enter**, y se sale con **Ctrl + X**.
+Si un valor lleva espacios, va entre comillas. En las claves, usa solo letras y números. `TOKEN` se deja como está: lo rellena el paso siguiente. Se guarda con **Ctrl + O**, **Enter**, y se sale con **Ctrl + X**.
 
-## 6. Abrirla
+## 5. Abrirla
 
 ```bash
 sala abrir
@@ -114,7 +106,7 @@ HaxBall exige un token nuevo cada vez que se abre una sala. Por eso, si la VPS s
 
 ## Actualizar
 
-La sala y la aplicación tienen que ser de versiones compatibles. Cuando salga una nueva, repite los pasos 3 y 4 y usa `sala abrir`. Los ajustes se conservan.
+La sala y la aplicación tienen que ser de versiones compatibles. Cuando salga una nueva, repite el [paso 3](#3-instalarlo) y usa `sala abrir`. Los ajustes se conservan.
 
 ## Problemas
 
@@ -122,6 +114,7 @@ La sala y la aplicación tienen que ser de versiones compatibles. Cuando salga u
 |---|---|
 | Pide un captcha o se cierra al abrir | El token ha caducado o ya se usó. Saca otro |
 | No se llega al anfitrión al entrar | El puerto UDP está cerrado. Revisa el [paso 2](#2-abrir-el-puerto) |
+| En Oracle Cloud sigue sin entrar nadie | Sus imágenes de Ubuntu bloquean los puertos por dentro. Ejecuta `sudo iptables -I INPUT -p udp --dport 47000 -j ACCEPT` |
 | Avisa de que la sala usa otra versión | Actualiza la aplicación o la sala, para que las dos sean la misma |
 | `Exec format error` | El servidor es ARM. Hace falta uno x86 |
 | Mucho ping para todos | El servidor está lejos. Elige una región más cercana |
@@ -131,9 +124,9 @@ La sala y la aplicación tienen que ser de versiones compatibles. Cuando salga u
 
 ```bash
 sala cerrar
-rm -rf /opt/sala /usr/local/bin/sala /etc/systemd/system/sala.service
-userdel sala
-systemctl daemon-reload
+sudo rm -rf /opt/sala /usr/local/bin/sala /etc/systemd/system/sala.service
+sudo userdel sala
+sudo systemctl daemon-reload
 ```
 
 Borra también los ajustes.
@@ -141,9 +134,10 @@ Borra también los ajustes.
 ## Seguridad
 
 - `sala.env` guarda el token y las claves, y solo `root` puede leerlo. No lo compartas ni lo subas a ningún sitio.
-- El programa funciona con un usuario propio, sin permisos de administrador.
-- Mantén el servidor al día: `apt update && apt upgrade`.
+- El programa funciona con un usuario propio, sin permisos de administrador y sin poder modificar el servidor.
+- Quien juega puede ver la IP de la VPS, como en cualquier sala de HaxBall.
+- Mantén el servidor al día: `sudo apt update && sudo apt upgrade`.
 
 ---
 
-El Fútbol 3D es de código cerrado: este repositorio contiene el instalador y la documentación, no el código fuente. Proyecto no oficial, sin relación con HaxBall ni con su autor. Las licencias de terceros van en `LICENSES.txt`, dentro de la descarga.
+El Fútbol 3D es de código cerrado: este repositorio contiene el instalador y la documentación, no el código fuente. Los problemas se pueden comunicar en [Issues](../../issues), sin incluir el token ni las claves. Proyecto no oficial, sin relación con HaxBall ni con su autor. Las licencias de terceros van en `LICENSES.txt`, dentro de la descarga.
