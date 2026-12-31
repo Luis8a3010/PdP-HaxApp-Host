@@ -1,0 +1,17 @@
+[Unit]
+Description=Sala de Futbol 3D
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=sala
+WorkingDirectory=/opt/sala
+EnvironmentFile=/opt/sala/sala.env
+ExecStart=/opt/sala/sala-futbol3d
+Restart=on-failure
+RestartSec=10
+# 3: hace falta un token nuevo, no sirve de nada insistir.
+RestartPreventExitStatus=3
+
+[Install]
+WantedBy=multi-user.target

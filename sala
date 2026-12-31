@@ -1,0 +1,37 @@
+#!/bin/bash
+# Maneja la sala de Fútbol 3D: abrir, cerrar, ver su enlace y cambiar sus ajustes.
+set -euo pipefail
+file=/opt/sala/sala.env
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+
+link() { journalctl -u sala --since "$1" -o cat --no-pager 2>/dev/null | grep -o 'https://www.haxball.com/play?c=[A-Za-z0-9_-]*' | tail -1 || true; }
+
+case "${1:-}" in
+abrir)
+    echo "Saca un token en https://www.haxball.com/headlesstoken (caduca en unos minutos)."
+    read -rp "Pega el token: " token
+    token=${token//[[:space:]\"]/}
+    [[ $token =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Eso no parece un token."; exit 1; }
+    grep -q '^TOKEN=' "$file" || echo 'TOKEN=' >> "$file"
+    sed -i "s|^TOKEN=.*|TOKEN=$token|" "$file"
+    since=$(date '+%Y-%m-%d %H:%M:%S')
+    systemctl reset-failed sala 2>/dev/null || true
+    systemctl restart sala
+    for _ in $(seq 30); do
+        sleep 1
+        found=$(link "$since")
+        [ -n "$found" ] && { echo "Sala abierta: $found"; exit 0; }
+        systemctl is-active --quiet sala || break
+    done
+    echo "No se ha podido abrir. Esto es lo que dice:"
+    journalctl -u sala --since "$since" -o cat --no-pager | tail -8
+    exit 1 ;;
+enlace)
+    systemctl is-active --quiet sala || { echo "La sala está cerrada."; exit 1; }
+    link "$(systemctl show -p ActiveEnterTimestamp --value sala)" ;;
+cerrar) systemctl stop sala && echo "Sala cerrada." ;;
+estado) systemctl status sala --no-pager -l || true ;;
+registro) journalctl -u sala -f -o cat ;;
+ajustes) "${EDITOR:-nano}" "$file"; echo "Los cambios valen desde la próxima vez que uses «sala abrir»." ;;
+*) echo "Uso: sala abrir | enlace | cerrar | estado | registro | ajustes"; exit 1 ;;
+esac
