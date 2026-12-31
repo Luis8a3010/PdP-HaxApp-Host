@@ -47,7 +47,7 @@ La primera vez pregunta si confías en él: escribe `yes`. Al escribir la contra
 Ya dentro, copia y pega:
 
 ```bash
-curl -LO https://github.com/Luis8a3010/PdP-HaxApp-Host/releases/latest/download/host-futbol3d-linux-x64.tar.gz
+curl -fLO https://github.com/Luis8a3010/PdP-HaxApp-Host/releases/latest/download/host-futbol3d-linux-x64.tar.gz
 tar xzf host-futbol3d-linux-x64.tar.gz
 cd host-futbol3d
 sudo bash instalar.sh
